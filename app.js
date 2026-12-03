@@ -266,6 +266,102 @@ const defaultData = {
   extraStops: []
 };
 
+/* ---- Illustrated trip map and day-by-day ribbon (added Dec 3) ---- */
+const TRIP_DAYS = [
+  { date: "Jul 16", place: "Fly out", note: "Phoenix to New York to Paris", kind: "air" },
+  { date: "Jul 17", place: "Basel", note: "Land 9:55 AM · suitcase stays here", kind: "stay" },
+  { date: "Jul 18", place: "Sunday fork", note: "Gotthard to Lugano, or an easy Sunday", kind: "fork", fork: "sunday", num: "05" },
+  { date: "Jul 19", place: "Lugano", note: "Free day, or Gotthard if Sunday was easy", kind: "stay" },
+  { date: "Jul 20", place: "Pontresina", note: "Bernina Express, bus and rail", kind: "rail" },
+  { date: "Jul 21", place: "Lausanne", note: "Glacier Express, then lake views", kind: "fork", fork: "glacier-class", num: "07" },
+  { date: "Jul 22", place: "Lausanne day", note: "Cheese, lake, or a slow Ouchy day", kind: "fork", fork: "lausanne-day", num: "08" },
+  { date: "Jul 23", place: "Bern to Basel", note: "GoldenPass or direct", kind: "fork", fork: "friday-route", num: "09" },
+  { date: "Jul 24", place: "Board Viking", note: "Basel, sail the Rhine", kind: "ship" },
+  { date: "Jul 25–30", place: "The Rhine", note: "Breisach to Kinderdijk", kind: "ship" },
+  { date: "Jul 31", place: "To Boston", note: "Amsterdam 11:25 AM, land 1:18 PM", kind: "fork", fork: "boston-nantucket", num: "11" }
+];
+
+function mapProject(lon, lat, box) {
+  return [ (lon - box.lon0) * box.kx + box.padX, (box.lat0 - lat) * box.ky + box.padY ];
+}
+
+function mapCurve(a, b, bend = 0.12) {
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  return `M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${(mx - dy * bend).toFixed(1)} ${(my + dx * bend).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+}
+
+function mapNode(p, n, label, opts = {}) {
+  const { dx = 12, dy = 4, anchor = "start", dashed = false, sub = "" } = opts;
+  return `<g class="map-node${dashed ? " is-optional" : ""}">
+    <circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="11"/>
+    <text class="map-num" x="${p[0].toFixed(1)}" y="${(p[1] + 4).toFixed(1)}" text-anchor="middle">${escapeHtml(n)}</text>
+    <text class="map-label" x="${(p[0] + dx).toFixed(1)}" y="${(p[1] + dy).toFixed(1)}" text-anchor="${anchor}">${escapeHtml(label)}</text>
+    ${sub ? `<text class="map-sub" x="${(p[0] + dx).toFixed(1)}" y="${(p[1] + dy + 13).toFixed(1)}" text-anchor="${anchor}">${escapeHtml(sub)}</text>` : ""}
+  </g>`;
+}
+
+function renderMap() {
+  const host = document.querySelector("#tripMap");
+  if (!host) return;
+  // Switzerland panel
+  const sw = { lon0: 5.9, lat0: 47.85, kx: 80, ky: 130, padX: 14, padY: 14 };
+  const P = (lon, lat) => mapProject(lon, lat, sw);
+  const border = [[6.1,46.2],[6.4,46.5],[6.4,46.75],[6.9,47.3],[7.0,47.5],[7.55,47.6],[8.6,47.65],[8.7,47.78],[9.5,47.55],[9.6,47.1],[10.1,46.85],[10.45,46.55],[10.2,46.3],[9.3,46.5],[9.0,45.83],[8.7,46.0],[8.4,46.3],[8.0,46.1],[7.0,45.9],[6.8,46.0]].map(([lo, la]) => P(lo, la).map((v) => v.toFixed(1)).join(",")).join(" ");
+  const brig = P(7.99, 46.32), basel = P(7.59, 47.56), lucerne = P(8.31, 47.05), zurich = P(8.54, 47.37), lugano = P(8.95, 46.01), pont = P(9.90, 46.49), laus = P(6.63, 46.52), bern = P(7.45, 46.95);
+  const swissSvg = `<svg viewBox="0 0 380 330" role="img" aria-label="Illustrated map of the Swiss rail loop from Basel and back">
+    <polygon class="map-land" points="${border}"/>
+    <path class="map-route" d="${mapCurve(basel, lucerne, .08)} ${mapCurve(lucerne, lugano, .1).replace(/^M[^Q]+/, "")}"/>
+    <path class="map-route" d="${mapCurve(lugano, pont, .12)}"/>
+    <path class="map-route" d="${mapCurve(pont, brig, .1)} ${mapCurve(brig, laus, .1).replace(/^M[^Q]+/, "")}"/>
+    <text class="map-sub" x="${(brig[0] + 6).toFixed(1)}" y="${(brig[1] + 16).toFixed(1)}">Glacier Express</text>
+    <path class="map-route" d="${mapCurve(laus, bern, .1)}"/>
+    <path class="map-route is-return" d="${mapCurve(bern, basel, .08)}"/>
+    <path class="map-route is-optional" d="${mapCurve(basel, zurich, -.1)} ${mapCurve(zurich, lucerne, .1).replace(/^M[^Q]+/, "")}"/>
+    ${mapNode(basel, "1", "Basel", { dx: -16, dy: -4, anchor: "end", sub: "Jul 17 and Jul 23" })}
+    ${mapNode(zurich, "·", "Zürich", { dx: 14, dy: -6, dashed: true, sub: "only if easy Sunday" })}
+    ${mapNode(lucerne, "2", "Lucerne", { dx: 16, dy: 18, sub: "lake steamer" })}
+    ${mapNode(lugano, "3", "Lugano", { dx: 16, dy: 4, sub: "Gotthard · 1–2 nights" })}
+    ${mapNode(pont, "4", "Pontresina", { dx: 4, dy: -20, anchor: "end", sub: "Bernina Express" })}
+    ${mapNode(laus, "5", "Lausanne", { dx: 0, dy: 30, anchor: "middle", sub: "2 nights · lake view" })}
+    ${mapNode(bern, "6", "Bern", { dx: -16, dy: 4, anchor: "end", sub: "daytime stop" })}
+  </svg>`;
+  // Rhine panel
+  const rh = { lon0: 3.9, lat0: 52.7, kx: 36, ky: 66, padX: 14, padY: 14 };
+  const R = (lon, lat) => mapProject(lon, lat, rh);
+  const stops = [["Basel", 7.59, 47.56, "board Jul 24"], ["Breisach", 7.58, 48.03, ""], ["Strasbourg", 7.75, 48.58, ""], ["Speyer", 8.44, 49.32, ""], ["Rüdesheim", 7.93, 49.98, "Middle Rhine"], ["Cologne", 6.96, 50.94, ""], ["Kinderdijk", 4.64, 51.88, "windmills"], ["Amsterdam", 4.90, 52.37, "off Jul 31"]];
+  const pts = stops.map(([, lo, la]) => R(lo, la));
+  const rhinePath = pts.map((p, i) => (i === 0 ? `M${p[0].toFixed(1)} ${p[1].toFixed(1)}` : `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`)).join(" ");
+  const rhineSvg = `<svg viewBox="0 0 300 380" role="img" aria-label="Illustrated map of the Viking Rhine sailing from Basel to Amsterdam">
+    <path class="map-river" d="${rhinePath}"/>
+    ${stops.map(([name, , , sub], i) => mapNode(pts[i], String(i + 1), name, { dx: 16, dy: 4, anchor: "start", sub })).join("")}
+  </svg>`;
+  // Homeward panel
+  const homeSvg = `<svg viewBox="0 0 300 380" role="img" aria-label="Illustrated route from Amsterdam to Boston, with Nantucket as an option">
+    <path class="map-route is-air" d="M40 70 Q150 -10 240 150"/>
+    ${mapNode([40, 70], "A", "Amsterdam", { dx: 16, dy: 4, sub: "Jul 31 · 11:25 AM" })}
+    ${mapNode([240, 150], "B", "Boston", { dx: -16, dy: 4, anchor: "end", sub: "land 1:18 PM" })}
+    <path class="map-route is-optional" d="M240 150 Q262 205 238 262"/>
+    ${mapNode([238, 262], "N", "Nantucket", { dx: -16, dy: 4, anchor: "end", dashed: true, sub: "optional · your call" })}
+    <path class="map-route is-return" d="M240 150 Q290 250 260 340"/>
+    ${mapNode([260, 340], "⌂", "Home to Phoenix", { dx: -16, dy: 4, anchor: "end", sub: "date to be set" })}
+  </svg>`;
+  host.innerHTML = `
+    <div class="map-panels">
+      <figure class="map-panel"><figcaption><span>01</span> Switzerland by rail <small>Jul 17–24 · loop from Basel</small></figcaption>${swissSvg}</figure>
+      <figure class="map-panel"><figcaption><span>02</span> Viking Rhine <small>Jul 24–31 · Basel to Amsterdam</small></figcaption>${rhineSvg}</figure>
+      <figure class="map-panel"><figcaption><span>03</span> Home by Boston <small>Jul 31 on</small></figcaption>${homeSvg}</figure>
+    </div>
+    <p class="map-legend"><i class="lg-solid"></i> Planned route <i class="lg-dash"></i> Depends on your choice <i class="lg-air"></i> Flight. Illustrative sketch, not to scale.</p>`;
+  document.querySelector("#tripDays").innerHTML = TRIP_DAYS.map((day) => `
+    <li class="day day-${escapeHtml(day.kind)}">
+      <span class="day-date">${escapeHtml(day.date)}</span>
+      <strong>${escapeHtml(day.place)}</strong>
+      <small>${escapeHtml(day.note)}</small>
+      ${day.fork ? `<a class="day-fork" href="#choice-${escapeHtml(day.fork)}">Choice ${escapeHtml(day.num)} ↓</a>` : ""}
+    </li>`).join("");
+}
+
 let data = loadData();
 let editMode = advisorMode;
 let toastTimeout;
@@ -528,6 +624,7 @@ function renderPrep() {
 }
 
 function render() {
+  renderMap();
   renderDecisions();
   renderLegs();
   renderKnown();

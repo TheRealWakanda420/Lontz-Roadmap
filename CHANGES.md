@@ -4,4 +4,5 @@
 - Key finding: Gotthard Panorama Express runs Tue–Sun, so the Monday plan is replaced by a Sunday-vs-easy-Sunday fork.
 - Hotels rebuilt: Basel, Zürich/Lucerne (conditional), Lugano, Pontresina, Lausanne (lake-view, no Marriott), Boston, Nantucket. No July 2027 rates checked.
 - DATA_VERSION 2026-12-03-basel-breakaways: returning visitors refresh once, hotel picks kept if still valid.
+- Added: day-by-day ribbon and illustrated route maps (Switzerland, Rhine, Boston) under "The journey at a glance".
 - Drop index.html, app.js, styles.css into the repo root.
