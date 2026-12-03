@@ -55,25 +55,23 @@ const defaultData = {
     {
       id: "homeward",
       number: "03",
-      title: "Home by Way of Boston",
+      title: "Boston & Nantucket",
       kicker: "THE LONG WAY HOME",
-      window: "July 31 · onward dates still to set",
-      note: "Landing in Boston at 1:18 PM, with room to rest, and maybe an island, before Phoenix.",
+      window: "July 31 · family from here",
+      note: "Landing in Boston at 1:18 PM, then on to Nantucket and family.",
       image: "https://images.unsplash.com/photo-1501979376754-2ff867a4f659?auto=format&fit=crop&w=1000&q=80",
       position: "center 50%",
       stops: [
         { id: "ams-bos", name: "Amsterdam to Boston", detail: "Delta, Sat Jul 31, 11:25 AM to 1:18 PM, arranged through Viking Air.", status: "Planned" },
-        { id: "boston", name: "Boston · one or two nights", detail: "Three Bonvoy options below. Standard check-in is around 4 PM at the Long Wharf, so we will ask about early arrival or a bag hold. See choice 11.", status: "Decision" },
-        { id: "nantucket", name: "Nantucket · optional", detail: "Yours to decide with your daughter. About an hour by air from Boston, or by high-speed ferry from Hyannis. Main Street is cobblestone, which is hard on a mobility-limited walker, so a harborside hotel matters.", status: "Option" },
-        { id: "home", name: "Home to Phoenix", detail: "No flight home is booked yet. Once Boston and Nantucket are settled, we price it inside Viking’s booking or separately.", status: "Confirm" }
-      ]
+        { id: "nantucket", name: "Boston to Nantucket · with family", detail: "Nantucket is firm: time with family. You and the family handle the trip from Boston, so we plan nothing after you land.", status: "Decided" }
+              ]
     }
   ],
   decisions: [
     { id: "start-basel", number: "01", title: "Start & finish", question: "Basel at both ends.", status: "decided", context: "You land in Basel on Saturday, July 17 at 9:55 AM and finish the rail loop in Basel on Friday, July 23, so one suitcase waits in one hotel while you ride the trains with light bags. You board Viking in Basel on Saturday, July 24.", options: ["Basel at both ends", "Rethink"], selected: "Basel at both ends" },
     { id: "lausanne", number: "02", title: "Lausanne", question: "Two nights, by the lake.", status: "decided", context: "Two nights stay. You asked for lakeside or lake-view rather than a Marriott, so the Lausanne list has been rebuilt around Ouchy and the water.", options: ["Two nights", "One night"], selected: "Two nights" },
     { id: "bern", number: "03", title: "Bern", question: "A stop, not a stay.", status: "decided", context: "Lunch and a flat stroll under the arcades on the way to Basel. No Bern hotel, and the day ends in Basel.", options: ["Stop in Bern, sleep in Basel", "Stay overnight in Bern"], selected: "Stop in Bern, sleep in Basel" },
-    { id: "air", number: "04", title: "Your flights", question: "Through Viking.", status: "decided", context: "Phoenix to New York to Paris to Basel on July 16–17, and Amsterdam to Boston on Delta on July 31 (11:25 AM to 1:18 PM). We are confirming the Amsterdam transfer time and the flight from Boston home.", options: ["Through Viking", "Book separately"], selected: "Through Viking" },
+    { id: "air", number: "04", title: "Your flights", question: "Through Viking.", status: "decided", context: "Phoenix to New York to Paris to Basel on July 16–17, and Amsterdam to Boston on Delta on July 31 (11:25 AM to 1:18 PM). We are confirming the Amsterdam transfer time against the 11:25 AM departure.", options: ["Through Viking", "Book separately"], selected: "Through Viking" },
     {
       id: "sunday", number: "05", title: "Sunday, July 18", question: "Which kind of Sunday?", status: "open", when: "Sunday, July 18",
       context: "One fact reshapes the first days: the Gotthard Panorama Express runs Tuesday through Sunday, and the old plan put it on a Monday. You can take it on Sunday, or ease into Switzerland and take the regular boat-and-train version on Monday.",
@@ -121,16 +119,7 @@ const defaultData = {
       context: "The Basel Marriott for both nights gives the suitcase one home and gives us one hotel to ask for early check-in on Saturday and a written bag hold. Hotel guests in Basel also ride local transport free, and your confirmation covers the trip from the airport or station on arrival day.",
       options: ["Same hotel both nights", "Different hotels"], selected: ""
     },
-    {
-      id: "boston-nantucket", number: "11", title: "From Amsterdam", question: "Boston, and then?", status: "open", when: "Saturday, July 31 onward",
-      context: "You land in Boston at 1:18 PM. You said you would decide with your daughter whether to stop on Nantucket and how to get home.",
-      options: ["Boston, then home", "Boston, then Nantucket", "Straight home"], selected: "",
-      branches: {
-        "Boston, then home": { summary: "Two nights in Boston to recover, then fly to Phoenix.", gain: "Flat, easy, close to the airport. The Boston Marriott Long Wharf is the strongest accessibility fit and sits by the harbor.", catch: "No island, and Boston in summer is busy at the waterfront.", changes: "No Nantucket hotel or island travel." },
-        "Boston, then Nantucket": { summary: "One night in Boston, then fly to Nantucket (about an hour) or ferry from Hyannis, then home.", gain: "An island stop that fits the birthday spirit. Flying from Boston skips the drive to Hyannis; Nantucket’s airport is listed as fully wheelchair accessible.", catch: "July is peak season, so rooms are scarce and expensive. Main Street is cobblestone and many shops have steps. Flights are small commuter planes, so check luggage limits.", changes: "Adds a Nantucket hotel and island flights. Sets the return date." },
-        "Straight home": { summary: "Fly Boston to Phoenix the same afternoon or the next morning.", gain: "The shortest route home.", catch: "A very long day after a week on the river and an early start in Amsterdam.", changes: "No Boston hotel needed, or only one night." }
-      }
-    },
+    { id: "boston-nantucket", number: "11", title: "After the river", question: "Boston, then Nantucket.", status: "decided", context: "You land in Boston at 1:18 PM on July 31 and go on to Nantucket to spend time with family. Nantucket is firm, and the family takes it from there, so we plan nothing after Boston.", options: ["Boston, then Nantucket", "Rethink"], selected: "Boston, then Nantucket" },
     {
       id: "food", number: "12", title: "Food experience", question: "Which food outing tempts you?", status: "open", when: "Anywhere on the loop",
       context: "You like food tours and cooking schools. Listings we found, none checked for July 2027: a Basel private food tour (2 hours, from about US$182) or chocolate tasting city tour (2 hours, from about US$110), the Taste Lausanne food tour (about 3½ hours, from about US$208 per person), and a private cooking class with a Lugano lake cruise (5 hours, from about US$827 for the group). These are research, not offers.",
@@ -142,11 +131,11 @@ const defaultData = {
     { id: "viking-disembark", title: "Amsterdam disembarkation time", detail: "Earliest off-ship time and airport transfer against the 11:25 AM Delta flight", done: false },
     { id: "viking-bed", title: "Viking Explorer bed setup", detail: "Queen or split twins; river staterooms do not have a king or two doubles", done: false },
     { id: "viking-dining", title: "Dining preferences", detail: "Clean eating · dinner by 7 pm", done: false },
-    { id: "viking-air", title: "Flight home", detail: "Confirm Boston onward to Phoenix (or Nantucket) and lock the date", done: false }
+    { id: "viking-air", title: "Amsterdam to Boston flight", detail: "Confirm the Delta flight (11:25 AM) sits inside the Viking booking. Family handles Nantucket from Boston", done: false }
   ],
   scenicConfirmed: false,
   prep: [
-    { id: "send-questions", label: "Send Annmarie and Frank the open questions (Boston and Nantucket, flight home, Lausanne hotel, Basel bag hold)", checked: false },
+    { id: "send-questions", label: "Send Annmarie and Frank the open questions (Lausanne hotel, Sunday choice, Basel bag hold, Viking disembark time)", checked: false },
     { id: "price-hotels", label: "Price the hotel shortlist for July 2027 dates", checked: false },
     { id: "basel-bag", label: "Ask the Basel Marriott, in writing, for a bag hold July 18–23 and early check-in July 17", checked: false },
     { id: "gotthard-times", label: "Confirm 2027 Gotthard Panorama Express times and seat-release dates", checked: false },
@@ -168,8 +157,8 @@ const defaultData = {
   work: [
     { icon: "↗", title: "Rail reservations", items: ["Gotthard Panorama Express (if Sunday)", "Bernina Express bus and train", "Glacier Express · Excellence or First", "GoldenPass · Prestige (if chosen)"] },
     { icon: "→", title: "Private transfers", items: ["EuroAirport to Basel hotel", "Gruyères and Broc day (if chosen)", "Basel hotel to Viking pier", "Bern station bag help"] },
-    { icon: "◇", title: "Hotel pricing", items: ["Basel · two nights", "Lugano · one or two nights", "Pontresina", "Lausanne · two nights", "Boston", "Nantucket (if chosen)"] },
-    { icon: "⌁", title: "Air & Viking", items: ["Amsterdam disembarkation vs 11:25 AM flight", "Boston to Phoenix", "Nantucket flights (if chosen)"] }
+    { icon: "◇", title: "Hotel pricing", items: ["Basel · two nights", "Lugano · one or two nights", "Pontresina", "Lausanne · two nights"] },
+    { icon: "⌁", title: "Air & Viking", items: ["Amsterdam disembarkation vs 11:25 AM flight", "Amsterdam to Boston (Delta)"] }
   ],
   hotels: [
     {
@@ -235,30 +224,6 @@ const defaultData = {
         { id: "lausanne-movenpick", tier: "save", name: "Mövenpick Hotel Lausanne", type: "Non-Bonvoy", role: "Lakefront value · walk-in showers in Premium rooms", detail: "A 337-room four-star on Avenue de Rhodanie in Ouchy, on the bay, with views toward the Alps. Roughly a third of rooms face the lake, and listings show a free local area shuttle.", why: "The practical lakefront choice. Mövenpick says its Premium rooms all have a balcony and a walk-in rain shower, which answers Frank’s shower request, and the price feel sits well below the palaces.", tradeoff: "Deluxe lake-view rooms are listed with shower-bath combinations, so the walk-in shower and the lake view may not come in the same room; ask which Premium rooms face the lake. It is larger and more business-like than the boutique options, and about 17 minutes’ walk from the station.", guestFit: "Request a Premium room with a walk-in shower, a king or twin, on the lake side if possible. Confirm the lift, the step-free route and breakfast.", url: "https://www.movenpick.com/lausanne" },
         { id: "lausanne-paix", tier: "balanced", name: "Hôtel de la Paix", type: "Non-Bonvoy", role: "Lake-view step-down", detail: "A four-star hotel in central Lausanne with views toward Lake Geneva and the Alps, accessible rooms and a breakfast buffet.", why: "Central, calm and lake-facing without palace pricing, with wheelchair-accessible rooms and a lift listed, which keeps the two-night plan comfortable.", tradeoff: "It sits in the city rather than on the Ouchy waterfront, and Lausanne is hilly: expect about a ten-to-twelve-minute walk from the station, so plan a taxi. Not Bonvoy.", guestFit: "Request a lake-side king or two doubles. Confirm the accessible-room route, breakfast, and car pickup for the Gruyère day." }
       ]
-    },
-    {
-      id: "boston",
-      number: "06",
-      area: "Boston",
-      timing: "Sat Jul 31 · one or two nights",
-      note: "You land at 1:18 PM after a week on the river and a transatlantic flight, so flat, easy and close to the airport matters most. Three Bonvoy options. The Long Wharf lists check-in at 4 PM, so ask about early arrival or a bag hold.",
-      options: [
-        { id: "boston-long-wharf", tier: "balanced", name: "Boston Marriott Long Wharf", type: "Bonvoy", role: "Harborfront · M Club · accessibility reputation", detail: "Marriott’s waterfront hotel at 296 State Street, steps from the New England Aquarium and Faneuil Hall, about 3.4 miles from Logan. Marriott lists mobility-accessible rooms, roll-in showers and an M Club lounge, and an independent wheelchair-travel review put it at the top of the Boston hotels it visited for accessibility.", why: "The easiest Boston for Frank: a flat waterfront, harbor-view rooms and strong accessibility credentials, with Bonvoy points.", tradeoff: "The accessible rooms are the adapted kind with roll-in showers, and you have said those can have low counters, so ask for a standard harbor-view king with a walk-in shower instead. There is no airport shuttle.", guestFit: "Ask for early check-in or a bag hold; Logan is about a 10-minute drive. Confirm a king or two doubles and a quiet floor.", url: "https://www.marriott.com/en-us/hotels/boslw-boston-marriott-long-wharf/overview/" },
-        { id: "boston-copley", tier: "balanced", name: "Boston Marriott Copley Place", type: "Bonvoy", role: "Back Bay · indoor link to shops and dining", detail: "A large Marriott in Back Bay, connected to Copley Place and the Prudential Center, so restaurants and a covered walk sit inside the same complex.", why: "Good for a rest day: dinner and a stroll without crossing a street, and Back Bay’s brick sidewalks are flatter than the harbor’s cobbles.", tradeoff: "A big convention-style hotel, farther from the water and from Logan. We have not checked the airport ride or the walk-in shower layout.", guestFit: "Ask for a king with a walk-in shower on a quiet floor, and confirm the covered route to dinner." },
-        { id: "boston-renaissance", tier: "balanced", name: "Renaissance Boston Seaport Hotel", type: "Bonvoy", role: "Seaport waterfront · roll-in showers shown", detail: "A Marriott-family hotel in the Seaport district. Marriott’s photo gallery shows accessible bathrooms with roll-in showers and standard bathrooms with a vanity and tub or shower.", why: "A newer-feeling Bonvoy stay near the water, with a regular bathroom type to ask for.", tradeoff: "The Seaport is an office-and-restaurant district, a taxi from the old-town sights, and the gallery shows tubs in some standard bathrooms, so ask for the shower-only room type.", guestFit: "Confirm a walk-in shower king, early check-in and the ride from Logan." }
-      ]
-    },
-    {
-      id: "nantucket",
-      number: "07",
-      area: "Nantucket",
-      timing: "Only if you choose the island · 2 to 3 nights",
-      note: "July is peak season, so book early. The island chamber lists Nantucket’s airport as fully wheelchair accessible, and the high-speed ferries from Hyannis take about an hour. Main Street is cobblestone and many shops have steps; brick sidewalks on side streets are easier. No Bonvoy hotel here. We reviewed three; none has been priced for your dates.",
-      options: [
-        { id: "nantucket-white-elephant", tier: "splurge", name: "White Elephant Nantucket", type: "Non-Bonvoy", role: "Harborfront · accessible rooms listed", detail: "A landmark harborfront hotel at 50 Easton Street with a seasonal pool, a spa and two restaurants. Listings show accessible suites and a free area and beach shuttle.", why: "The most comfortable base for walking limits: on the harbor, with shuttles and accessible rooms offered.", tradeoff: "Luxury pricing in July, and the accessible rooms are the adapted type, so ask for a standard king with a walk-in shower. Town is a walk or short ride away, over cobbles.", guestFit: "Ask for a lift-served or ground-level room, the shuttle times and the walking route to dinner." },
-        { id: "nantucket-hotel", tier: "balanced", name: "The Nantucket Hotel & Resort", type: "Non-Bonvoy", role: "Near town · ADA rooms listed by a local guide", detail: "A larger resort-style hotel near town with a pool and beach proximity, described by island guides as the family-friendly choice.", why: "A simpler, less formal option, close to town, with ADA rooms and accessible common areas listed by an unofficial local guide.", tradeoff: "The accessibility detail comes from an unofficial guide, so confirm directly. Not Bonvoy, and July pricing is high.", guestFit: "Confirm a walk-in shower king, step-free routes to dining and a lift-served room." },
-        { id: "nantucket-wauwinet", tier: "splurge", name: "The Wauwinet", type: "Non-Bonvoy", role: "Remote Relais & Châteaux inn", detail: "A 32-room inn between the ocean and Nantucket Bay, with accessible queen rooms and roll-in showers listed on its own site.", why: "Quiet and romantic, with excellent dining, if the island is meant to feel like an escape.", tradeoff: "It is a drive from town, so every dinner out needs a car or transfer, and one guide describes limited accessibility while the hotel lists accessible rooms. Call before choosing.", guestFit: "Ask about a standard room with a walk-in shower and the transfers into town." }
-      ]
     }
   ],
   hotelSelections: ["basel-marriott", "zurich-courtyard-north", "lugano-pestalozzi", "pontresina-mueller"],
@@ -278,7 +243,7 @@ const TRIP_DAYS = [
   { date: "Jul 23", place: "Bern to Basel", note: "GoldenPass or direct", kind: "fork", fork: "friday-route", num: "09" },
   { date: "Jul 24", place: "Board Viking", note: "Basel, sail the Rhine", kind: "ship" },
   { date: "Jul 25–30", place: "The Rhine", note: "Breisach to Kinderdijk", kind: "ship" },
-  { date: "Jul 31", place: "To Boston", note: "Amsterdam 11:25 AM, land 1:18 PM", kind: "fork", fork: "boston-nantucket", num: "11" }
+  { date: "Jul 31", place: "To Nantucket", note: "Amsterdam 11:25 AM, Boston 1:18 PM, then family", kind: "ship" }
 ];
 
 function mapProject(lon, lat, box) {
@@ -337,20 +302,18 @@ function renderMap() {
     ${stops.map(([name, , , sub], i) => mapNode(pts[i], String(i + 1), name, { dx: 16, dy: 4, anchor: "start", sub })).join("")}
   </svg>`;
   // Homeward panel
-  const homeSvg = `<svg viewBox="0 0 300 380" role="img" aria-label="Illustrated route from Amsterdam to Boston, with Nantucket as an option">
-    <path class="map-route is-air" d="M40 70 Q150 -10 240 150"/>
-    ${mapNode([40, 70], "A", "Amsterdam", { dx: 16, dy: 4, sub: "Jul 31 · 11:25 AM" })}
-    ${mapNode([240, 150], "B", "Boston", { dx: -16, dy: 4, anchor: "end", sub: "land 1:18 PM" })}
-    <path class="map-route is-optional" d="M240 150 Q262 205 238 262"/>
-    ${mapNode([238, 262], "N", "Nantucket", { dx: -16, dy: 4, anchor: "end", dashed: true, sub: "optional · your call" })}
-    <path class="map-route is-return" d="M240 150 Q290 250 260 340"/>
-    ${mapNode([260, 340], "⌂", "Home to Phoenix", { dx: -16, dy: 4, anchor: "end", sub: "date to be set" })}
+  const homeSvg = `<svg viewBox="0 0 300 380" role="img" aria-label="Illustrated route from Amsterdam to Boston and on to Nantucket">
+    <path class="map-route is-air" d="M40 80 Q150 0 240 190"/>
+    ${mapNode([40, 80], "A", "Amsterdam", { dx: 16, dy: 4, sub: "Jul 31 · 11:25 AM" })}
+    ${mapNode([240, 190], "B", "Boston", { dx: -16, dy: 4, anchor: "end", sub: "land 1:18 PM" })}
+    <path class="map-route" d="M240 190 Q268 255 236 310"/>
+    ${mapNode([236, 310], "N", "Nantucket", { dx: -16, dy: 4, anchor: "end", sub: "time with family" })}
   </svg>`;
   host.innerHTML = `
     <div class="map-panels">
       <figure class="map-panel"><figcaption><span>01</span> Switzerland by rail <small>Jul 17–24 · loop from Basel</small></figcaption>${swissSvg}</figure>
       <figure class="map-panel"><figcaption><span>02</span> Viking Rhine <small>Jul 24–31 · Basel to Amsterdam</small></figcaption>${rhineSvg}</figure>
-      <figure class="map-panel"><figcaption><span>03</span> Home by Boston <small>Jul 31 on</small></figcaption>${homeSvg}</figure>
+      <figure class="map-panel"><figcaption><span>03</span> Boston &amp; Nantucket <small>Jul 31 · family from here</small></figcaption>${homeSvg}</figure>
     </div>
     <p class="map-legend"><i class="lg-solid"></i> Planned route <i class="lg-dash"></i> Depends on your choice <i class="lg-air"></i> Flight. Illustrative sketch, not to scale.</p>`;
   document.querySelector("#tripDays").innerHTML = TRIP_DAYS.map((day) => `
